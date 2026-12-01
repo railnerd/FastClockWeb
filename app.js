@@ -764,6 +764,7 @@
     let newDate = null;
     let newRate = null;
     let newRunning = null;
+    let isMinuteOnly = false;
 
     // A. Try JSON
     if ((trimmed.startsWith('{') && trimmed.endsWith('}')) || (trimmed.startsWith('[') && trimmed.endsWith(']'))) {
@@ -799,6 +800,7 @@
 
     // B. If not parsed by JSON, try raw string/number
     if (!newDate) {
+      isMinuteOnly = /^\d{1,2}:\d{2}(?:\s*(?:AM|PM))?$/i.test(trimmed);
       newDate = parseTimeStringOrDate(trimmed);
     }
 
@@ -812,6 +814,13 @@
     }
 
     if (newDate && !isNaN(newDate.getTime())) {
+      if (isMinuteOnly && clockState.hasReceivedTime) {
+        const currentFast = getCurrentFastTime();
+        if (newDate.getHours() === currentFast.getHours() && newDate.getMinutes() === currentFast.getMinutes()) {
+          // Same minute re-broadcast without seconds (e.g. after RATE or START/STOP); preserve interpolated seconds
+          return;
+        }
+      }
       applyNewTime(newDate);
     }
   }
@@ -1477,6 +1486,17 @@
   }
 
   function saveFormToSettings() {
+    const prevMqtt = {
+      mqttHost: settings.mqttHost,
+      mqttPort: settings.mqttPort,
+      mqttPath: settings.mqttPath,
+      mqttTopic: settings.mqttTopic,
+      mqttClientId: settings.mqttClientId,
+      mqttUseSSL: settings.mqttUseSSL,
+      mqttUsername: settings.mqttUsername,
+      mqttPassword: settings.mqttPassword
+    };
+
     settings.mqttHost = elements.mqttHost.value.trim();
     settings.mqttPort = Number(elements.mqttPort.value) || 9001;
     settings.mqttPath = elements.mqttPath.value.trim();
@@ -1485,6 +1505,16 @@
     settings.mqttUseSSL = elements.mqttUseSSL.checked;
     settings.mqttUsername = elements.mqttUsername.value.trim();
     settings.mqttPassword = elements.mqttPassword.value;
+
+    const mqttChanged =
+      prevMqtt.mqttHost !== settings.mqttHost ||
+      prevMqtt.mqttPort !== settings.mqttPort ||
+      prevMqtt.mqttPath !== settings.mqttPath ||
+      prevMqtt.mqttTopic !== settings.mqttTopic ||
+      prevMqtt.mqttClientId !== settings.mqttClientId ||
+      prevMqtt.mqttUseSSL !== settings.mqttUseSSL ||
+      prevMqtt.mqttUsername !== settings.mqttUsername ||
+      prevMqtt.mqttPassword !== settings.mqttPassword;
 
     if (elements.themeSelector) settings.theme = elements.themeSelector.value;
     if (elements.defaultViewSelect) settings.viewMode = elements.defaultViewSelect.value;
@@ -1511,17 +1541,20 @@
     }
 
     saveSettings();
+    return mqttChanged;
   }
 
   function saveAndApplySettings() {
-    saveFormToSettings();
+    const mqttChanged = saveFormToSettings();
     applySettingsToUI();
     renderDialMarkings();
     closeModal();
 
-    // Reconnect MQTT with updated settings
-    disconnectMqtt();
-    connectMqtt();
+    // Reconnect MQTT only if connection settings changed or not currently connected
+    if (mqttChanged || (!isConnected && !isConnecting)) {
+      disconnectMqtt();
+      connectMqtt();
+    }
   }
 
   function applySettingsToUI() {
