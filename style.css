@@ -706,6 +706,10 @@ body.hide-seconds .sec-element {
   display: none !important;
 }
 
+body.hide-second-hand #secondHandGroup {
+  display: none !important;
+}
+
 /* Live Telemetry Card inside Settings Modal */
 .telemetry-card {
   margin-top: 1.25rem;

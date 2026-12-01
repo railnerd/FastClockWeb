@@ -35,6 +35,7 @@
     timeFormat: '12', // '12' | '24'
     handMotion: 'sweep', // 'sweep' | 'step'
     showSeconds: true,
+    showSecondHand: true,
     ledColor: 'red',
     clockRate: 4.0,
     showMontgomery: true,
@@ -195,9 +196,11 @@
     elements.clockHandMotion = document.getElementById('clockHandMotion');
     elements.timeFormatSelect = document.getElementById('timeFormatSelect');
     elements.showSecondsCheck = document.getElementById('showSecondsCheck');
+    elements.showSecondHandCheck = document.getElementById('showSecondHandCheck');
     elements.currentColorLabel = document.getElementById('currentColorLabel');
     elements.ledColorFormGroup = document.getElementById('ledColorFormGroup');
     elements.digitalSecondsFormGroup = document.getElementById('digitalSecondsFormGroup');
+    elements.analogSecondHandFormGroup = document.getElementById('analogSecondHandFormGroup');
     elements.defaultRatio = document.getElementById('defaultRatio');
     elements.setClockTimeInput = document.getElementById('setClockTimeInput');
     elements.btnApplyClockTime = document.getElementById('btnApplyClockTime');
@@ -1174,6 +1177,13 @@
       });
     }
 
+    // Analog Second Hand Toggle in Modal
+    if (elements.showSecondHandCheck) {
+      elements.showSecondHandCheck.addEventListener('change', (e) => {
+        setSecondHandDisplay(e.target.checked);
+      });
+    }
+
     // LED Color Chips in Modal
     document.querySelectorAll('.color-chip[data-color]').forEach(chip => {
       chip.addEventListener('click', () => {
@@ -1275,11 +1285,15 @@
 
   function updateViewOptionVisibility(mode) {
     const isDigitalActive = (mode === 'both' || mode === 'digital');
+    const isAnalogActive = (mode === 'both' || mode === 'analog');
     if (elements.ledColorFormGroup) {
       elements.ledColorFormGroup.style.display = isDigitalActive ? '' : 'none';
     }
     if (elements.digitalSecondsFormGroup) {
       elements.digitalSecondsFormGroup.style.display = isDigitalActive ? '' : 'none';
+    }
+    if (elements.analogSecondHandFormGroup) {
+      elements.analogSecondHandFormGroup.style.display = isAnalogActive ? '' : 'none';
     }
   }
 
@@ -1305,6 +1319,15 @@
     elements.body.classList.toggle('hide-seconds', !settings.showSeconds);
     if (elements.showSecondsCheck) {
       elements.showSecondsCheck.checked = settings.showSeconds;
+    }
+    saveSettings();
+  }
+
+  function setSecondHandDisplay(show) {
+    settings.showSecondHand = !!show;
+    elements.body.classList.toggle('hide-second-hand', !settings.showSecondHand);
+    if (elements.showSecondHandCheck) {
+      elements.showSecondHandCheck.checked = settings.showSecondHand;
     }
     saveSettings();
   }
@@ -1431,6 +1454,7 @@
     elements.clockHandMotion.value = settings.handMotion;
     elements.timeFormatSelect.value = settings.timeFormat;
     if (elements.showSecondsCheck) elements.showSecondsCheck.checked = settings.showSeconds;
+    if (elements.showSecondHandCheck) elements.showSecondHandCheck.checked = settings.showSecondHand;
     elements.defaultRatio.value = String(settings.clockRate);
     if (elements.setClockTimeInput) {
       const nowFast = getCurrentFastTime();
@@ -1465,6 +1489,7 @@
     settings.handMotion = elements.clockHandMotion.value;
     settings.timeFormat = elements.timeFormatSelect.value;
     if (elements.showSecondsCheck) settings.showSeconds = elements.showSecondsCheck.checked;
+    if (elements.showSecondHandCheck) settings.showSecondHand = elements.showSecondHandCheck.checked;
     const chosenRate = Number(elements.defaultRatio.value) || 4.0;
     if (Math.abs(chosenRate - clockState.rate) > 0.01) {
       setClockRate(chosenRate, 'local');
@@ -1504,6 +1529,7 @@
     setTimeFormat(settings.timeFormat);
     setLedColor(settings.ledColor);
     setSecondsDisplay(settings.showSeconds);
+    setSecondHandDisplay(settings.showSecondHand);
     updateRateBadge(settings.clockRate);
     updateStatusIndicators();
   }
