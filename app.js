@@ -33,9 +33,8 @@
     viewMode: 'both', // 'both' | 'analog' | 'digital'
     theme: 'theme-wood',
     timeFormat: '12', // '12' | '24'
-    handMotion: 'sweep', // 'sweep' | 'step'
+    handMotion: 'sweep', // 'sweep' | 'step' | 'none'
     showSeconds: true,
-    showSecondHand: true,
     ledColor: 'red',
     clockRate: 4.0,
     showMontgomery: true,
@@ -196,11 +195,10 @@
     elements.clockHandMotion = document.getElementById('clockHandMotion');
     elements.timeFormatSelect = document.getElementById('timeFormatSelect');
     elements.showSecondsCheck = document.getElementById('showSecondsCheck');
-    elements.showSecondHandCheck = document.getElementById('showSecondHandCheck');
     elements.currentColorLabel = document.getElementById('currentColorLabel');
     elements.ledColorFormGroup = document.getElementById('ledColorFormGroup');
     elements.digitalSecondsFormGroup = document.getElementById('digitalSecondsFormGroup');
-    elements.analogSecondHandFormGroup = document.getElementById('analogSecondHandFormGroup');
+    elements.analogHandMotionFormGroup = document.getElementById('analogHandMotionFormGroup');
     elements.defaultRatio = document.getElementById('defaultRatio');
     elements.setClockTimeInput = document.getElementById('setClockTimeInput');
     elements.btnApplyClockTime = document.getElementById('btnApplyClockTime');
@@ -357,7 +355,7 @@
     if (elements.minuteHandGroup) {
       elements.minuteHandGroup.setAttribute('transform', `rotate(${minuteAngle} 300 300)`);
     }
-    if (elements.secondHandGroup) {
+    if (elements.secondHandGroup && settings.handMotion !== 'none') {
       elements.secondHandGroup.setAttribute('transform', `rotate(${secondAngle} 300 300)`);
     }
   }
@@ -1177,10 +1175,10 @@
       });
     }
 
-    // Analog Second Hand Toggle in Modal
-    if (elements.showSecondHandCheck) {
-      elements.showSecondHandCheck.addEventListener('change', (e) => {
-        setSecondHandDisplay(e.target.checked);
+    // Analog Second Hand Motion / Visibility in Modal
+    if (elements.clockHandMotion) {
+      elements.clockHandMotion.addEventListener('change', (e) => {
+        setHandMotion(e.target.value);
       });
     }
 
@@ -1292,8 +1290,8 @@
     if (elements.digitalSecondsFormGroup) {
       elements.digitalSecondsFormGroup.style.display = isDigitalActive ? '' : 'none';
     }
-    if (elements.analogSecondHandFormGroup) {
-      elements.analogSecondHandFormGroup.style.display = isAnalogActive ? '' : 'none';
+    if (elements.analogHandMotionFormGroup) {
+      elements.analogHandMotionFormGroup.style.display = isAnalogActive ? '' : 'none';
     }
   }
 
@@ -1323,11 +1321,16 @@
     saveSettings();
   }
 
-  function setSecondHandDisplay(show) {
-    settings.showSecondHand = !!show;
-    elements.body.classList.toggle('hide-second-hand', !settings.showSecondHand);
-    if (elements.showSecondHandCheck) {
-      elements.showSecondHandCheck.checked = settings.showSecondHand;
+  function setHandMotion(motion) {
+    const valid = (motion === 'step' || motion === 'none') ? motion : 'sweep';
+    settings.handMotion = valid;
+    const hideSecondHand = (valid === 'none');
+    elements.body.classList.toggle('hide-second-hand', hideSecondHand);
+    if (elements.secondHandGroup) {
+      elements.secondHandGroup.style.display = hideSecondHand ? 'none' : '';
+    }
+    if (elements.clockHandMotion) {
+      elements.clockHandMotion.value = valid;
     }
     saveSettings();
   }
@@ -1454,7 +1457,6 @@
     elements.clockHandMotion.value = settings.handMotion;
     elements.timeFormatSelect.value = settings.timeFormat;
     if (elements.showSecondsCheck) elements.showSecondsCheck.checked = settings.showSeconds;
-    if (elements.showSecondHandCheck) elements.showSecondHandCheck.checked = settings.showSecondHand;
     elements.defaultRatio.value = String(settings.clockRate);
     if (elements.setClockTimeInput) {
       const nowFast = getCurrentFastTime();
@@ -1489,7 +1491,6 @@
     settings.handMotion = elements.clockHandMotion.value;
     settings.timeFormat = elements.timeFormatSelect.value;
     if (elements.showSecondsCheck) settings.showSeconds = elements.showSecondsCheck.checked;
-    if (elements.showSecondHandCheck) settings.showSecondHand = elements.showSecondHandCheck.checked;
     const chosenRate = Number(elements.defaultRatio.value) || 4.0;
     if (Math.abs(chosenRate - clockState.rate) > 0.01) {
       setClockRate(chosenRate, 'local');
@@ -1529,7 +1530,7 @@
     setTimeFormat(settings.timeFormat);
     setLedColor(settings.ledColor);
     setSecondsDisplay(settings.showSeconds);
-    setSecondHandDisplay(settings.showSecondHand);
+    setHandMotion(settings.handMotion);
     updateRateBadge(settings.clockRate);
     updateStatusIndicators();
   }

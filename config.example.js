@@ -39,7 +39,7 @@ window.FASTCLOCK_CONFIG = {
   // defaultTimeFormat: '12' (AM/PM) | '24' (Railroad Standard)
   defaultTimeFormat: '12',
 
-  // defaultHandMotion: 'sweep' (Continuous smooth 60fps) | 'step' (1-second tick)
+  // defaultHandMotion: 'sweep' (Continuous smooth 60fps) | 'step' (1-second tick) | 'none' (Hide second hand)
   defaultHandMotion: 'sweep',
 
   // defaultClockRate: Fast clock ratio multiplier (e.g. 4.0 for 4:1 fast clock)

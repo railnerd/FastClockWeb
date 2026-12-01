@@ -289,11 +289,12 @@
               </div>
             </div>
 
-            <div class="form-group span-2">
-              <label for="clockHandMotion">Analog Hand Movement</label>
+            <div class="form-group span-2" id="analogHandMotionFormGroup">
+              <label for="clockHandMotion">Analog Second Hand</label>
               <select id="clockHandMotion">
                 <option value="sweep">Continuous Smooth Sweep (60 FPS)</option>
                 <option value="step">Stepped Tick (1 second steps)</option>
+                <option value="none">Hidden (No Second Hand)</option>
               </select>
             </div>
 
@@ -304,13 +305,6 @@
                   <label>
                     <input type="checkbox" id="showSecondsCheck" checked>
                     Show seconds (:SS) on digital clock
-                  </label>
-                </div>
-
-                <div class="form-group span-2 checkbox-group" id="analogSecondHandFormGroup">
-                  <label>
-                    <input type="checkbox" id="showSecondHandCheck" checked>
-                    Show second hand on analog clock
                   </label>
                 </div>
 
